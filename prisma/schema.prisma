@@ -22,14 +22,22 @@ enum EntryType{
   CREDIT
 }
 
+enum currency{
+  USD
+  INR
+  EUR
+
+}
+
 model Account{
   id            String @id @default(uuid())
   accountNumber String @unique
   holderName    String 
   type          AccountType
-  currency      String @default("USD")
+  currency      String
   createdAt     DateTime @default(now())
   ledgerEntries LedgerEntry[]
+  balanceSnapshot BalanceSnapshot[]
 
 
 }
@@ -50,6 +58,10 @@ model LedgerEntry{
   accountId     String
   entryType     EntryType
   amount        Int
+  currency      currency @default(USD)
+  exchangeRate Float @default(1.0)
+  baseAmount Int @default(0)
+
   timestamp     DateTime @default(now())
 
   transaction Transaction @relation(fields: [transactionId],references: [id])
@@ -57,5 +69,21 @@ model LedgerEntry{
 
   @@index([accountId,timestamp])
   
-
 }
+  model BalanceSnapshot{
+    id String @id @default(uuid())
+    accountId String
+
+
+    balance Int
+
+    asofDate DateTime
+
+    createdAt DateTime @default(now())
+
+    account Account @relation(fields: [accountId],references: [id])
+
+    @@index([accountId,asofDate(sort: Desc)])
+
+  }
+

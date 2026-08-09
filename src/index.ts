@@ -4,8 +4,15 @@ import { error } from "node:console"
 import { getAccountBalance } from "../utils/ledgetEngine"
 import { data } from "react-router-dom"
 import { Prisma } from "../generated/prisma/browser"
+import { currency } from "../generated/prisma/browser"
 const app=express()
 app.use(express.json())
+
+
+function getExchangeRate(fromCurrency:string ,toCurrency:string){
+    if(fromCurrency==="USD" && toCurrency==="EUR") return 0.92;
+    if(fromCurrency==="EUR" && toCurrency==="USD") return 1.09;
+}
 
 app.post("/api/accounts",async(req,res)=>{
     const {accountNumber,holderName,currency,type}=req.body
@@ -92,6 +99,17 @@ app.post("/api/ledger/transfer",async(req,res)=>{
          await prisma.$transaction(
             async(tx)=>{
 
+                const sender=await tx.account.findUnique({where:{id:fromAccount}})
+                const reciver=await tx.account.findUnique({where:{id:toAccount}})
+
+                if (!sender || !reciver) {
+                throw new Error("ACCOUNT_NOT_FOUND");
+            }
+
+                const rate=getExchangeRate(sender?.currency,reciver?.currency)
+
+
+
             const isbalanceExsits=await getAccountBalance({accountId:fromAccount,tx})
             if(isbalanceExsits<amount){
                 throw new Error("INSUFFICIENT_FUNDS")
@@ -106,6 +124,9 @@ app.post("/api/ledger/transfer",async(req,res)=>{
                     },
                     
                 });
+                if(!rate) throw error("rate issue")
+
+                const SenderExchange=Math.floor(rate*amount);
 
     
 
@@ -115,13 +136,20 @@ app.post("/api/ledger/transfer",async(req,res)=>{
                         transactionId:createdTransactions.id,
                         accountId:fromAccount,
                         entryType:"DEBIT",
-                        amount:amount
+                        amount:amount,
+                        currency:sender.currency as currency,
+                        exchangeRate:1.0,
+
+
                     },
                     {
                         transactionId:createdTransactions.id,
                         accountId:toAccount,
                         entryType:'CREDIT',
-                        amount:amount
+                        amount:SenderExchange,
+                        currency:reciver.currency as currency,
+                        exchangeRate:rate,
+
                     }
                 ]
             })

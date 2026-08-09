@@ -3,16 +3,15 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "seed": "tsx prisma/seed.ts",
     "run-file": "tsx"
   },
-  "prisma":{
-    "seed":"ts-node prisma/seed.ts"
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
-  "types": "module",
+  "type": "module",
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -28,6 +27,7 @@
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
     "@types/express": "^5.0.6",
+    "cron": "^4.4.0",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "pg": "^8.22.0"
