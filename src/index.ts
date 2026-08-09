@@ -139,6 +139,7 @@ app.post("/api/ledger/transfer",async(req,res)=>{
                         amount:amount,
                         currency:sender.currency as currency,
                         exchangeRate:1.0,
+                        baseAmount: amount,
 
 
                     },
@@ -149,6 +150,7 @@ app.post("/api/ledger/transfer",async(req,res)=>{
                         amount:SenderExchange,
                         currency:reciver.currency as currency,
                         exchangeRate:rate,
+                        baseAmount: amount,
 
                     }
                 ]
